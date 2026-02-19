@@ -11,6 +11,5 @@ else
 	LOCAL_SRC_FILES += libbass64.cpp libbass64_ssl.cpp
 endif
 LOCAL_CFLAGS += -O2 -mfloat-abi=softfp -DNDEBUG -std=c++17
-LOCAL_C_INCLUDES += ./include
 LOCAL_LDLIBS += -llog
 include $(BUILD_SHARED_LIBRARY)

@@ -5,7 +5,7 @@
 #include <stdint.h>
 #include <ibass.h>
 
-MYMOD(net.rusjj.basslib, BASS Sound Library, 1.1, RusJJ)
+MYMOD(net.rusjj.basslib, BASS Sound Library, 1.2, RusJJ)
 BEGIN_DEPLIST()
     ADD_DEPENDENCY_VER(net.rusjj.aml, 1.0.2.1)
 END_DEPLIST()
@@ -16,16 +16,16 @@ uintptr_t pGTASA;
 extern IBASS* bass;
 
 #ifdef AML32
-extern unsigned char bassData[259924];
-extern unsigned char bass_sslData[1294584];
+    extern unsigned char bassData[240108];
+    extern unsigned char bass_sslData[1345044];
 #else
-extern unsigned char bassData[324856];
-extern unsigned char bass_sslData[1808720];
+    extern unsigned char bassData[324744];
+    extern unsigned char bass_sslData[1716392];
 #endif
 
 #include "bass_vars.h"
 
-extern "C" void OnModPreLoad()
+ON_MOD_PRELOAD()
 {
     logger->SetTag("BASS Mod");
     pGTASA = aml->GetLib("libGTASA.so");
@@ -47,10 +47,10 @@ extern "C" void OnModPreLoad()
     fs_ssl.write((const char*)bass_sslData, sizeof(bass_sslData));
     fs_ssl.close();
 
-        #include "bass_things.h"
+    #include "bass_things.h"
     
     logger->Info("Trying to initialize BASS...");
-    BASS_SetConfigPtr(BASS_CONFIG_NET_AGENT, "BASS/AML_Mod/1.1.0.0");
+    BASS_SetConfigPtr(BASS_CONFIG_NET_AGENT, "BASS/AML_Mod/1.2.0.0");
     BASS_SetConfigPtr(BASS_CONFIG_LIBSSL, loadSSLFrom.data());
     BASS_SetConfig(BASS_CONFIG_NET_PLAYLIST, 1);
     BASS_SetConfig(BASS_CONFIG_NET_TIMEOUT, 10000);

@@ -1,4 +1,4 @@
-SET_TO(BASS_Apply3D				   , aml->GetSym(pBASSHandle, "BASS_Apply3D"));
+SET_TO(BASS_Apply3D                , aml->GetSym(pBASSHandle, "BASS_Apply3D"));
 SET_TO(BASS_ChannelBytes2Seconds   , aml->GetSym(pBASSHandle, "BASS_ChannelBytes2Seconds"));
 SET_TO(BASS_ChannelFlags           , aml->GetSym(pBASSHandle, "BASS_ChannelFlags"));
 SET_TO(BASS_ChannelFree            , aml->GetSym(pBASSHandle, "BASS_ChannelFree"));
