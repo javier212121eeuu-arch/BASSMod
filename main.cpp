@@ -54,6 +54,11 @@ ON_MOD_PRELOAD()
     BASS_SetConfigPtr(BASS_CONFIG_LIBSSL, loadSSLFrom.data());
     BASS_SetConfig(BASS_CONFIG_NET_PLAYLIST, 1);
     BASS_SetConfig(BASS_CONFIG_NET_TIMEOUT, 10000);
+
+    BASS_SetConfig(BASS_CONFIG_ASYNCFILE_BUFFER, 1024 * 192);
+    BASS_SetConfig(BASS_CONFIG_UPDATETHREADS, 12);
+    BASS_SetConfig(BASS_CONFIG_SRC, 1);
+
     if (!BASS_Init(-1, 44100, 0))
     {
         logger->Error("Failed to initialize BASS library! Error Code: %d", BASS_ErrorGetCode());
