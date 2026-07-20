@@ -58,7 +58,6 @@ ON_MOD_PRELOAD()
     BASS_SetConfig(BASS_CONFIG_NET_TIMEOUT, 10000);
 
     BASS_SetConfig(BASS_CONFIG_ASYNCFILE_BUFFER, 1024 * 192);
-    BASS_SetConfig(BASS_CONFIG_SRC, 1);
     // Spread update work so the game thread blocks less on BASS's channel lock, but
     // keep it under the core count -- more threads than that starve the render thread.
     int nCores = (int)sysconf(_SC_NPROCESSORS_ONLN);
@@ -66,11 +65,21 @@ ON_MOD_PRELOAD()
     int nUpdateThreads = std::clamp(nCores / 2, 2, 4);
     BASS_SetConfig(BASS_CONFIG_UPDATETHREADS, nUpdateThreads);
 
-    if (!BASS_Init(-1, 44100, 0))
+    // Game and CLEO audio is overwhelmingly 44100. If the output runs at anything else,
+    // BASS resamples every channel instead of the OS resampling one final mix, so ask
+    // for 44100 first and fall back to whatever the device insists on.
+    if (!BASS_Init(-1, 44100, BASS_DEVICE_FREQ) && !BASS_Init(-1, 44100, 0))
     {
         logger->Error("Failed to initialize BASS library! Error Code: %d", BASS_ErrorGetCode());
         return;
     }
     RegisterInterface("BASS", bass);
+
+    // Whatever we ended up with decides how much resampling quality we can afford:
+    // matched rate means almost nothing resamples, mismatched means every channel does.
+    BASS_INFO info;
+    uint32_t outRate = BASS_GetInfo(&info) ? info.freq : 44100;
+    BASS_SetConfig(BASS_CONFIG_SRC, (outRate == 44100) ? 2 : 0);
+
     logger->Info("BASS initialized!");
 }
