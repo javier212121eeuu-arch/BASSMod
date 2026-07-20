@@ -1,11 +1,13 @@
 #include <mod/amlmod.h>
 #include <mod/logger.h>
 
+#include <algorithm>
 #include <fstream>
 #include <stdint.h>
+#include <unistd.h>
 #include <ibass.h>
 
-MYMOD(net.rusjj.basslib, BASS Sound Library, 1.2, RusJJ)
+MYMOD(net.rusjj.basslib, BASS Sound Library, 1.2.1, RusJJ)
 BEGIN_DEPLIST()
     ADD_DEPENDENCY_VER(net.rusjj.aml, 1.0.2.1)
 END_DEPLIST()
@@ -56,8 +58,13 @@ ON_MOD_PRELOAD()
     BASS_SetConfig(BASS_CONFIG_NET_TIMEOUT, 10000);
 
     BASS_SetConfig(BASS_CONFIG_ASYNCFILE_BUFFER, 1024 * 192);
-    BASS_SetConfig(BASS_CONFIG_UPDATETHREADS, 12);
     BASS_SetConfig(BASS_CONFIG_SRC, 1);
+    // Spread update work so the game thread blocks less on BASS's channel lock, but
+    // keep it under the core count -- more threads than that starve the render thread.
+    int nCores = (int)sysconf(_SC_NPROCESSORS_ONLN);
+    if (nCores < 1) nCores = 1; // sysconf failed
+    int nUpdateThreads = std::clamp(nCores / 2, 2, 4);
+    BASS_SetConfig(BASS_CONFIG_UPDATETHREADS, nUpdateThreads);
 
     if (!BASS_Init(-1, 44100, 0))
     {
