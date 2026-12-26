@@ -1,0 +1,42 @@
+name: Build BASSMod arm64-v8a
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  build-arm64:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Fetch AndroidModLoader mod headers and sources
+        run: |
+          curl -fsSL -o AML_src.zip https://github.com/AndroidModLoader/AndroidModLoader/archive/refs/heads/main.zip
+          unzip -q AML_src.zip
+          mv AndroidModLoader-main/mod ./mod
+          rm -rf AndroidModLoader-main AML_src.zip
+
+      - name: Install Android NDK (r24)
+        uses: nttld/setup-ndk@v1
+        with:
+          ndk-version: r24
+
+      - name: Build BASSMod64 (arm64-v8a)
+        run: |
+          ndk-build NDK_PROJECT_PATH=. APP_BUILD_SCRIPT=./Android.mk NDK_APPLICATION_MK=./Application.mk APP_ABI=arm64-v8a NDK_DEBUG=0 -j$(nproc)
+
+      - name: Verify ELF64 AArch64 output
+        run: |
+          ls -la ./libs/arm64-v8a/
+          file ./libs/arm64-v8a/libBASSMod64.so
+          readelf -h ./libs/arm64-v8a/libBASSMod64.so
+
+      - name: Upload libBASSMod64.so artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: BASSMod64-arm64-v8a
+          path: ./libs/arm64-v8a/libBASSMod64.so
+          if-no-files-found: error
